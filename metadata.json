@@ -1,0 +1,6 @@
+{
+  "name": "Glass Blast",
+  "description": "A luminous colored-glass block puzzle game with crystal bottle quests, combo chains, and cinematic studio lighting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
