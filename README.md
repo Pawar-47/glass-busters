@@ -95,8 +95,23 @@ use the `gradle` command with Gradle 8.11.
 Every push that touches the app or Gradle files builds a debug APK in the **Android APK**
 GitHub Actions workflow and uploads it as the `glass-blast-debug-apk` artifact.
 
+## Tests
+
+The grid engine is covered by JVM unit tests for every mode rule — line clears and bottle
+harvests, pillar blocking, clear prediction, Quest bottle goals, Blitz stopwatches, Vault seals,
+Alchemy quotas and the Prismatic Nova, plus tray dealing:
+
+```bash
+./gradlew testDebugUnitTest
+```
+
+CI runs these tests before it uploads the debug APK, so the `glass-blast-debug-apk` artifact on
+the run page only appears when the rules still pass.
+
 ## Notes
 
 - The app is fully offline: no API keys, accounts, analytics or network permissions.
 - `minSdk` 26 is required for variable font weights, `AudioTrack` static buffers and
   `VibrationEffect` haptics.
+- The Android back gesture pauses a run, closes a dialog or steps back a screen before it leaves
+  the game.

@@ -18,6 +18,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import com.glassblast.app.audio.soundEngine
 import com.glassblast.app.audio.voiceCelebrations
 import com.glassblast.app.model.GameMode
@@ -70,6 +72,17 @@ fun GlassBlastApp() {
 
     LaunchedEffect(controller.stats) {
         controller.persistStats()
+    }
+
+    // Keep the transparent system bars legible on both the dark and sunlit themes
+    val view = LocalView.current
+    val theme = controller.settings.theme
+    LaunchedEffect(theme) {
+        val window = (view.context as? android.app.Activity)?.window ?: return@LaunchedEffect
+        val bars = WindowCompat.getInsetsController(window, view)
+        val light = theme == com.glassblast.app.model.ThemeMode.LIGHT
+        bars.isAppearanceLightStatusBars = light
+        bars.isAppearanceLightNavigationBars = light
     }
 
     // Time Blitz countdown loop
