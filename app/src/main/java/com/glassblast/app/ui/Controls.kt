@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -242,13 +243,13 @@ fun GameButton(
                 drawRoundRect(
                     color = skin.shadow,
                     topLeft = Offset(0f, lipOffset + 5.dp.toPx()),
-                    size = Size(size.width, size.height),
+                    size = Size(this.size.width, this.size.height),
                     cornerRadius = corner,
                 )
                 drawRoundRect(
                     color = skin.lip,
                     topLeft = Offset(0f, lipOffset),
-                    size = Size(size.width, size.height),
+                    size = Size(this.size.width, this.size.height),
                     cornerRadius = corner,
                 )
             }
@@ -303,13 +304,13 @@ fun GameIconButton(
                 drawRoundRect(
                     color = skin.shadow,
                     topLeft = Offset(0f, 3.dp.toPx() + 4.dp.toPx()),
-                    size = Size(size.width, size.height),
+                    size = Size(this.size.width, this.size.height),
                     cornerRadius = corner,
                 )
                 drawRoundRect(
                     color = skin.lip,
                     topLeft = Offset(0f, 3.dp.toPx()),
-                    size = Size(size.width, size.height),
+                    size = Size(this.size.width, this.size.height),
                     cornerRadius = corner,
                 )
             }

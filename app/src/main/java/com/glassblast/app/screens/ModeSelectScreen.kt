@@ -34,7 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.glassblast.app.engine.GAME_MODES
+import com.glassblast.app.model.GAME_MODES
 import com.glassblast.app.model.GameMode
 import com.glassblast.app.model.GameStats
 import com.glassblast.app.ui.DisplayFont

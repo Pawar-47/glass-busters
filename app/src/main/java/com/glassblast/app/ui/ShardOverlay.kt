@@ -19,6 +19,7 @@ import com.glassblast.app.model.GlassColor
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -164,7 +165,7 @@ fun ShardOverlay(controller: ShardController, modifier: Modifier = Modifier) {
         for (ring in controller.rings) {
             val t = (ring.life / ring.maxLife).coerceIn(0f, 1f)
             val radius =
-                ring.radius + (ring.maxRadius - ring.radius) * (1f - (1f - t).pow(3))
+                ring.radius + (ring.maxRadius - ring.radius) * (1f - (1f - t).pow(3f))
             drawCircle(
                 color = ring.color.copy(alpha = (1f - t) * 0.72f),
                 radius = radius,

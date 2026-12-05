@@ -196,7 +196,7 @@ private fun DrawScope.drawGlassBlock(
     clipPath(shape) {
         withTransform({ rotate(-28f, pivot = Offset(w * 0.5f, w * 0.18f)) }) {
             drawRect(
-                brush = Brush.verticalGradient(
+                brush = Brush.linearGradient(
                     colors = listOf(
                         Color(0xA3FFFFFF),
                         Color(0x2EFFFFFF),
@@ -349,7 +349,7 @@ private fun DrawScope.drawBottle(
             start = Offset(0f, 0f),
             end = Offset(48f, 48f),
         )
-        val glassBrush = Brush.verticalGradient(
+        val glassBrush = Brush.linearGradient(
             colors = listOf(
                 Color(0xE0FFFFFF),
                 Color(0x1FFFFFFF),

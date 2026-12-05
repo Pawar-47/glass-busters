@@ -234,7 +234,7 @@ private fun DrawScope.drawWordmark(context: android.content.Context) {
     )
     drawPath(
         main,
-        Brush.verticalGradient(
+        Brush.linearGradient(
             colors = listOf(Color(0xFFFFFFFF), Color(0xFFFFE57F), Color(0xFFF59E0B)),
             start = Offset(0f, 14f * scale),
             end = Offset(0f, 66f * scale),
@@ -248,7 +248,7 @@ private fun DrawScope.drawWordmark(context: android.content.Context) {
     val barCorner = CornerRadius(3f * scale)
 
     drawRoundRect(
-        brush = Brush.horizontalGradient(
+        brush = Brush.linearGradient(
             colors = listOf(
                 Color(0xFFFF1F4B),
                 Color(0xFFFFAE00),
