@@ -1,5 +1,6 @@
 package com.glassblast.app
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
@@ -97,6 +98,30 @@ fun GlassBlastApp() {
                 // Focus not attached yet
             }
         }
+    }
+
+    // Android back gesture mirrors the in-game navigation instead of closing the app
+    BackHandler(enabled = controller.settingsOpen || controller.helpOpen) {
+        controller.closeSettings()
+        controller.closeHelp()
+    }
+    BackHandler(
+        enabled = !controller.settingsOpen && !controller.helpOpen &&
+            controller.phase == GamePhase.PLAYING,
+    ) {
+        controller.pause()
+    }
+    BackHandler(
+        enabled = !controller.settingsOpen && !controller.helpOpen &&
+            controller.phase == GamePhase.PAUSED,
+    ) {
+        controller.quitToTitle()
+    }
+    BackHandler(
+        enabled = !controller.settingsOpen && !controller.helpOpen &&
+            controller.phase == GamePhase.MODE_SELECT,
+    ) {
+        controller.phase = controller.returnToPhase
     }
 
     CompositionLocalProvider(LocalPalette provides palette) {

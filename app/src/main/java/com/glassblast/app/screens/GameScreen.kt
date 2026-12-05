@@ -273,6 +273,14 @@ fun GameStage(
                         (activeDrag.pointerY - lift - pieceHeight / 2f).toInt(),
                     )
                 }
+                .drawBehind {
+                    drawRoundRect(
+                        color = Color.Black.copy(alpha = 0.45f),
+                        topLeft = Offset(0f, 10.dp.toPx()),
+                        size = Size(size.width, size.height),
+                        cornerRadius = CornerRadius(6.dp.toPx()),
+                    )
+                }
                 .graphicsLayer {
                     scaleX = 1.04f
                     scaleY = 1.04f
