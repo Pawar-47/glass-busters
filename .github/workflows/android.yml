@@ -38,7 +38,16 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "==================== KOTLIN ERRORS ===================="
+            grep -E "^e: |^w: .*(never used|is never used)" /tmp/build.log | head -n 300 || true
+            echo "=================== END OF ERRORS ===================="
+            exit "$status"
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
