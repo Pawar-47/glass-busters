@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -52,9 +54,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.localToRoot
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -384,7 +385,7 @@ private fun GameBoardView(
         Box(
             Modifier
                 .fillMaxSize()
-                .onGloballyPositioned { controller.boardBounds = it.boundsInRoot() }
+                .onGloballyPositioned { controller.boardBounds = it.boundsInWindow() }
                 .graphicsLayer {
                     translationX = shakeX.value
                     translationY = shakeX.value * 0.75f
@@ -516,7 +517,7 @@ private fun GameBoardView(
 }
 
 @Composable
-private fun BoardCell(
+private fun RowScope.BoardCell(
     controller: GameController,
     row: Int,
     col: Int,
@@ -823,7 +824,7 @@ private fun PieceTrayView(
 }
 
 @Composable
-private fun TrayPieceSlot(
+private fun RowScope.TrayPieceSlot(
     piece: TrayPiece,
     isSelected: Boolean,
     isDragging: Boolean,
@@ -858,7 +859,7 @@ private fun TrayPieceSlot(
                 if (isUsed) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val startRoot = coordinates?.localToRoot(down.position) ?: down.position
+                    val startRoot = coordinates?.localToWindow(down.position) ?: down.position
                     onDragStart(piece, startRoot)
                     var moved = false
                     while (true) {
@@ -867,7 +868,7 @@ private fun TrayPieceSlot(
                         if (!change.pressed) break
                         if (change.positionChanged()) {
                             moved = true
-                            val root = coordinates?.localToRoot(change.position) ?: change.position
+                            val root = coordinates?.localToWindow(change.position) ?: change.position
                             onDragMove(root)
                             change.consume()
                         }

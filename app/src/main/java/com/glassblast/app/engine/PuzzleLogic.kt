@@ -231,7 +231,7 @@ data class AlchemySetup(
 )
 
 fun createAlchemyStage(stage: Int): AlchemySetup {
-    val grid = createEmptyGrid().toMutableList()
+    val grid = createEmptyGrid().map { it.toMutableList() }.toMutableList()
     val paletteCount = min(3 + (stage - 1) / 2, 5)
     // Rotate palette deterministically per stage
     val offset = stage % GLASS_COLORS.size
@@ -365,7 +365,7 @@ fun applyAlchemyPlacement(
     nextStreak: Int,
 ): AlchemyOutcome {
     val nextGrid = cloneGrid(grid).map { row ->
-        row.map { cell -> cell.copy(justPlaced = false, clearing = false) }
+        row.map { cell -> cell.copy(justPlaced = false, clearing = false) }.toMutableList()
     }.toMutableList()
 
     val placedCoords = mutableListOf<Triple<Int, Int, GlassColor>>()
@@ -375,9 +375,7 @@ fun applyAlchemyPlacement(
                 val cellColor = piece.colorAt(r, c)
                 val tr = startRow + r
                 val tc = startCol + c
-                nextGrid[tr] = nextGrid[tr].toMutableList().also {
-                    it[tc] = it[tc].copy(color = cellColor, justPlaced = true)
-                }
+                nextGrid[tr][tc] = nextGrid[tr][tc].copy(color = cellColor, justPlaced = true)
                 placedCoords.add(Triple(tr, tc, cellColor))
             }
         }
@@ -417,17 +415,15 @@ fun applyAlchemyPlacement(
         }
     }
 
-    val nextQuotas = quotas.map { it.copy() }
+    val nextQuotas = quotas.map { it.copy() }.toMutableList()
     val clearedCells = mutableListOf<ClearedCell>()
 
     for (item in toClear.values) {
         clearedCells.add(item.copy(wasBottle = triggeredNova))
-        nextGrid[item.row] = nextGrid[item.row].toMutableList().also {
-            it[item.col] = it[item.col].copy(
-                color = null,
-                justPlaced = false,
-            )
-        }
+        nextGrid[item.row][item.col] = nextGrid[item.row][item.col].copy(
+            color = null,
+            justPlaced = false,
+        )
 
         val quotaIndex = nextQuotas.indexOfFirst { it.color == item.color }
         if (quotaIndex >= 0) {
@@ -694,7 +690,9 @@ fun previewPlacementClears(
     startRow: Int,
     startCol: Int,
 ): LinePreviewResult {
-    val virtualFilled = grid.map { row -> row.map { cell -> isCellFilledForLine(cell) } }
+    val virtualFilled = grid.map { row ->
+        row.map { cell -> isCellFilledForLine(cell) }.toMutableList()
+    }.toMutableList()
 
     for (r in shape.matrix.indices) {
         for (c in shape.matrix[0].indices) {
@@ -765,8 +763,8 @@ fun applyPiecePlacement(
     scoreMultiplier: Double = 1.0,
 ): PlacementOutcome {
     var nextGrid = cloneGrid(grid).map { row ->
-        row.map { cell -> cell.copy(justPlaced = false, clearing = false) }
-    }
+        row.map { cell -> cell.copy(justPlaced = false, clearing = false) }.toMutableList()
+    }.toMutableList()
 
     var placedCellCount = 0
     for (r in piece.shape.matrix.indices) {
@@ -774,9 +772,7 @@ fun applyPiecePlacement(
             if (piece.shape.matrix[r][c] == 1) {
                 val tr = startRow + r
                 val tc = startCol + c
-                nextGrid[tr] = nextGrid[tr].toMutableList().also {
-                    it[tc] = it[tc].copy(color = piece.color, justPlaced = true)
-                }
+                nextGrid[tr][tc] = nextGrid[tr][tc].copy(color = piece.color, justPlaced = true)
                 placedCellCount++
             }
         }
@@ -822,9 +818,7 @@ fun applyPiecePlacement(
 
                     if (cell.obstacle == CellObstacle.SEAL2) {
                         // Crack 2-hit armored seal down to 1-hit
-                        nextGrid[r] = nextGrid[r].toMutableList().also {
-                            it[c] = it[c].copy(obstacle = CellObstacle.SEAL1)
-                        }
+                        nextGrid[r][c] = nextGrid[r][c].copy(obstacle = CellObstacle.SEAL1)
                         clearedCells.add(
                             ClearedCell(r, c, GlassColor.TURQUOISE, wasBottle = false),
                         )
@@ -833,9 +827,7 @@ fun applyPiecePlacement(
 
                     if (cell.obstacle == CellObstacle.SEAL1) {
                         sealsBroken++
-                        nextGrid[r] = nextGrid[r].toMutableList().also {
-                            it[c] = it[c].copy(obstacle = CellObstacle.NONE)
-                        }
+                        nextGrid[r][c] = nextGrid[r][c].copy(obstacle = CellObstacle.NONE)
                         clearedCells.add(
                             ClearedCell(r, c, GlassColor.EMERALD, wasBottle = true),
                         )
@@ -845,9 +837,7 @@ fun applyPiecePlacement(
                     val wasStopwatch = cell.obstacle == CellObstacle.STOPWATCH
                     if (wasStopwatch) {
                         stopwatchesCollected++
-                        nextGrid[r] = nextGrid[r].toMutableList().also {
-                            it[c] = it[c].copy(obstacle = CellObstacle.NONE)
-                        }
+                        nextGrid[r][c] = nextGrid[r][c].copy(obstacle = CellObstacle.NONE)
                     }
 
                     val wasBottle = cell.bottle != null
@@ -860,9 +850,7 @@ fun applyPiecePlacement(
                     if (wasBottle) bottlesCollected++
 
                     clearedCells.add(ClearedCell(r, c, cellColor, wasBottle || wasStopwatch))
-                    nextGrid[r] = nextGrid[r].toMutableList().also {
-                        it[c] = it[c].copy(color = null, bottle = null, justPlaced = false)
-                    }
+                    nextGrid[r][c] = nextGrid[r][c].copy(color = null, bottle = null, justPlaced = false)
                 }
             }
         }
@@ -870,7 +858,7 @@ fun applyPiecePlacement(
 
     // Respawn stopwatch crystals in Blitz if one was collected
     repeat(stopwatchesCollected) {
-        nextGrid = spawnStopwatchOnGrid(nextGrid)
+        nextGrid = spawnStopwatchOnGrid(nextGrid).map { it.toMutableList() }.toMutableList()
     }
 
     val totalLines = fullRows.size + fullCols.size
