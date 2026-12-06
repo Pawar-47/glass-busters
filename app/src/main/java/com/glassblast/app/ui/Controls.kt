@@ -93,9 +93,11 @@ fun GamePanel(
             .background(if (elevated) palette.panelElevated else palette.panel, shape)
             .border(2.dp, palette.panelBorder, shape),
     ) {
+        // Sizes to its content. fillMaxSize collapses to zero height inside a scrolling column, so
+        // the card's content spilled past its background and overlapped the card below it.
         Box(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .drawBehind {
                     drawRoundRect(
                         color = palette.panelHighlight,

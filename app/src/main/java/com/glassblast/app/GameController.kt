@@ -724,7 +724,6 @@ class GameController(
 
     fun selectPiece(piece: TrayPiece) {
         if (piece.used) return
-        soundEngine.playPickup()
         selectedUid = if (selectedUid == piece.uid) null else piece.uid
         if (selectedUid != null && keyboardCursor == null) {
             keyboardCursor = 3 to 3

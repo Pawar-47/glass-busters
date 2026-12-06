@@ -57,6 +57,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -261,9 +262,11 @@ fun GameStage(
     if (activeDrag != null && activeDrag.hasMoved) {
         val piece = activeDrag.piece
         val cellPx = cellSize * 0.94f
-        val lift = cellSize * 1.65f
-        val pieceWidth = piece.shape.cols * cellPx + (piece.shape.cols - 1) * 3f
-        val pieceHeight = piece.shape.rows * cellPx + (piece.shape.rows - 1) * 3f
+        // Pointer and board positions are pixels while the piece is laid out in dp: convert here.
+        val density = LocalDensity.current
+        val pieceWidth = with(density) { (piece.shape.cols * cellPx + (piece.shape.cols - 1) * 3f).dp.toPx() }
+        val pieceHeight = with(density) { (piece.shape.rows * cellPx + (piece.shape.rows - 1) * 3f).dp.toPx() }
+        val lift = with(density) { (cellSize * 1.65f).dp.toPx() }
 
         Box(
             Modifier

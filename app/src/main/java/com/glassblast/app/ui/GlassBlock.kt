@@ -72,7 +72,7 @@ fun GlassBlock(
     }
 
     Canvas(
-        modifier.graphicsLayer {
+        modifier.fillMaxSize().graphicsLayer {
             scaleX = scale.value
             scaleY = scale.value
         },
@@ -302,7 +302,7 @@ fun GlassBottleToken(
 
     val phase = if (compact) 0.5f else bob.value
 
-    Box(modifier, contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Canvas(
             Modifier
                 .fillMaxSize(0.88f)
@@ -446,12 +446,12 @@ fun ObstacleTile(
 ) {
     val context = LocalContext.current
     when (obstacle) {
-        CellObstacle.PILLAR -> Canvas(modifier) { drawPillar() }
+        CellObstacle.PILLAR -> Canvas(modifier.fillMaxSize()) { drawPillar() }
 
         CellObstacle.STOPWATCH -> {
             val geometry = remember { StopwatchGeometry() }
             Box(
-                modifier
+                modifier.fillMaxSize()
                     .background(
                         Brush.linearGradient(
                             listOf(Color(0xFF38BDF8), Color(0xFF0284C7), Color(0xFF075985)),
@@ -475,7 +475,7 @@ fun ObstacleTile(
             val geometry = remember { SealGeometry() }
             val cracked = obstacle == CellObstacle.SEAL1
             Box(
-                modifier
+                modifier.fillMaxSize()
                     .background(
                         if (cracked) {
                             Brush.linearGradient(

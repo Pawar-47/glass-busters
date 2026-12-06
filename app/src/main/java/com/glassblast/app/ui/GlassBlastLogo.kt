@@ -169,8 +169,9 @@ private fun DrawScope.drawCrest(context: android.content.Context, geometry: Cres
             baselineY = 71f,
             letterSpacingPx = -1.5f,
         )
-        drawPath(glyph, Color(0xFFFFF7D6))
+        // Outline is painted first, then the fill on top (the original uses paint-order: stroke)
         drawPath(glyph, Color(0xFFB45309), style = Stroke(width = 2.5f))
+        drawPath(glyph, Color(0xFFFFF7D6))
 
         // Top glossy specular sweep
         drawPath(
@@ -219,8 +220,8 @@ private fun DrawScope.drawWordmark(context: android.content.Context) {
         baselineY = 59f * scale,
         letterSpacingPx = letterSpacing,
     )
-    drawPath(shadow, Color(0xFF0F172A))
     drawPath(shadow, Color(0xFF090D24), style = Stroke(width = 10f * scale))
+    drawPath(shadow, Color(0xFF0F172A))
 
     // Main glossy faceted typography
     val main = TextPaths.textPath(
@@ -232,6 +233,7 @@ private fun DrawScope.drawWordmark(context: android.content.Context) {
         baselineY = 55f * scale,
         letterSpacingPx = letterSpacing,
     )
+    drawPath(main, Color(0xFF1E293B), style = Stroke(width = 6f * scale))
     drawPath(
         main,
         Brush.linearGradient(
@@ -240,7 +242,6 @@ private fun DrawScope.drawWordmark(context: android.content.Context) {
             end = Offset(0f, 66f * scale),
         ),
     )
-    drawPath(main, Color(0xFF1E293B), style = Stroke(width = 6f * scale))
 
     // Spectrum prism accent bar
     val barTopLeft = Offset(74f * scale, 67f * scale)
