@@ -26,7 +26,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.glassblast.app.model.GAME_MODE_MAP
+import com.glassblast.app.audio.voiceCelebrations
+import com.glassblast.app.engine.GAME_MODE_MAP
 import com.glassblast.app.model.CellObstacle
 import com.glassblast.app.model.GameMode
 import com.glassblast.app.model.GameSettings
@@ -45,6 +46,7 @@ import com.glassblast.app.ui.Icons
 import com.glassblast.app.ui.LocalPalette
 import com.glassblast.app.ui.ModalAccent
 import com.glassblast.app.ui.ObstacleTile
+import com.glassblast.app.ui.RainbowBombTile
 import com.glassblast.app.ui.SansFont
 import com.glassblast.app.ui.StatAccent
 import com.glassblast.app.ui.grouped
@@ -225,7 +227,7 @@ fun SettingsModal(
     GameModal(
         open = open,
         title = "Game Settings",
-        subtitle = "Customize lighting, voice celebrations, and audio",
+        subtitle = "Customize lighting, audio, and tactile feedback",
         onClose = onClose,
         accentHeader = ModalAccent.SAPPHIRE,
     ) {
@@ -233,11 +235,11 @@ fun SettingsModal(
             GameToggle(
                 label = if (isDark) "Obsidian Dark Theme" else "Sunlit Light Theme",
                 description = "Rich studio lighting & high-contrast solid surfaces",
-                checked = !isDark,
-                onChange = { isLight ->
+                checked = isDark,
+                onChange = { dark ->
                     onUpdate(
                         settings.copy(
-                            theme = if (isLight) ThemeMode.LIGHT else ThemeMode.DARK,
+                            theme = if (dark) ThemeMode.DARK else ThemeMode.LIGHT,
                         ),
                     )
                 },
@@ -264,19 +266,49 @@ fun SettingsModal(
                 },
             )
 
-            GameToggle(
-                label = "Voice Celebrations",
-                description = "Encouraging offline voice praise on big streaks & clears",
-                checked = settings.voiceEnabled,
-                onChange = { onUpdate(settings.copy(voiceEnabled = it)) },
-                icon = {
-                    IconGlyph(
-                        icon = Icons.MessageSquareHeart,
-                        tint = LocalPalette.current.textAccent,
-                        iconSize = 20.dp,
-                    )
-                },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                GameToggle(
+                    label = "Voice Celebrations",
+                    description = "Warm offline female praise on clears, streaks & milestones",
+                    checked = settings.voiceEnabled,
+                    onChange = { enabled ->
+                        onUpdate(settings.copy(voiceEnabled = enabled))
+                        if (enabled) {
+                            voiceCelebrations.unlock()
+                            voiceCelebrations.celebrate(1, "Nice job!", force = true)
+                        }
+                    },
+                    icon = {
+                        IconGlyph(
+                            icon = Icons.MessageSquareHeart,
+                            tint = LocalPalette.current.textAccent,
+                            iconSize = 20.dp,
+                        )
+                    },
+                )
+                if (settings.voiceEnabled) {
+                    Box(
+                        Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.CenterEnd,
+                    ) {
+                        GameButton(
+                            onClick = { voiceCelebrations.testVoice() },
+                            variant = GameButtonVariant.NEUTRAL,
+                            size = GameButtonSize.SM,
+                        ) {
+                            Text(
+                                text = "Test Voice Celebration",
+                                style = TextStyle(
+                                    fontFamily = SansFont,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = LocalPalette.current.textAccent,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
 
             GameToggle(
                 label = "Haptic Vibration",
@@ -346,23 +378,21 @@ fun HowToPlayModal(open: Boolean, onClose: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             HelpRow(
-                title = "Bottle Quest",
-                body = "Shatter rows or columns across crystal bottles to harvest them " +
-                    "and clear each level.",
-                icon = { GlassBottleToken(color = com.glassblast.app.model.GlassColor.GOLD, compact = true) },
+                title = "Elixir Quest",
+                body = "Harvest bottles to trigger + elixir splashes, thaw frozen cases, " +
+                    "and smash blockers with your Prism Hammer.",
+                icon = {
+                    GlassBottleToken(
+                        color = com.glassblast.app.model.GlassColor.GOLD,
+                        compact = true,
+                    )
+                },
                 accent = Color(0xFFFDE68A),
             )
             HelpRow(
-                title = "Time Blitz (60s)",
-                body = "Clear lines for +4s bonus time, smash +8s stopwatch crystals, " +
-                    "and trigger 2x Prism Fever!",
-                icon = { ObstacleTile(obstacle = CellObstacle.STOPWATCH) },
-                accent = palette.panelBorder,
-            )
-            HelpRow(
-                title = "Color Alchemy",
-                body = "Connect 4+ touching same-color blocks to shatter clusters and " +
-                    "fulfill color quotas. 6+ triggers a 3x3 Nova!",
+                title = "Prism Cascade",
+                body = "Gravity drops blocks downward! Link 4+ matching colors to shatter " +
+                    "clusters, ignite multi-wave cascades, and blast 6+ 3x3 Novas.",
                 icon = {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -386,10 +416,24 @@ fun HowToPlayModal(open: Boolean, onClose: () -> Unit) {
                 accent = palette.panelBorder,
             )
             HelpRow(
-                title = "Vault Breaker",
-                body = "Crack 2-hit armored seals and collect chamber relics before " +
-                    "your moves run out.",
+                title = "Fever Rush 60",
+                body = "Beat the 60s clock! Grab +8s stopwatches, fire Cross-Lasers, and " +
+                    "fill the Fever gauge for 3x Score Frenzy!",
+                icon = { ObstacleTile(obstacle = CellObstacle.STOPWATCH) },
+                accent = palette.panelBorder,
+            )
+            HelpRow(
+                title = "Vault Siege",
+                body = "Aim Cross-Lasers and lines around obsidian pillars to crack 2-hit " +
+                    "armored seals and relics before moves expire.",
                 icon = { ObstacleTile(obstacle = CellObstacle.SEAL1) },
+                accent = palette.panelBorder,
+            )
+            HelpRow(
+                title = "Prism Zenith",
+                body = "Endless survival! Build 10x streaks, earn Prism Hammers, and detonate " +
+                    "Wild Rainbow Bombs for 3x3 + cross blasts.",
+                icon = { RainbowBombTile() },
                 accent = palette.panelBorder,
             )
         }
@@ -475,9 +519,9 @@ fun LevelClearModal(
         else -> "Level $level Cleared"
     }
     val subtitle = when (mode) {
-        GameMode.ALCHEMY -> "All stained-glass quotas fulfilled"
-        GameMode.VAULT -> "Every armored seal & relic shattered"
-        else -> "All crystal bottles harvested"
+        GameMode.ALCHEMY -> "All cascade crystal quotas fulfilled"
+        GameMode.VAULT -> "Every fortress seal & relic shattered"
+        else -> "All elixir bottles uncorked"
     }
 
     GameModal(

@@ -44,18 +44,20 @@ enum class ThemeMode {
     LIGHT,
 }
 
-/** Mode-specific crystal tiles (Vault Breaker / Time Blitz). */
+/** Mode-specific crystal tiles (Vault Siege / Fever Rush / lasers). */
 enum class CellObstacle {
     NONE,
     PILLAR,
     SEAL2,
     SEAL1,
     STOPWATCH,
+    LASER,
 }
 
 data class GridCell(
     val color: GlassColor? = null,
     val bottle: GlassColor? = null,
+    val iceLocked: Boolean = false,
     val obstacle: CellObstacle = CellObstacle.NONE,
     val justPlaced: Boolean = false,
     val clearing: Boolean = false,
@@ -93,6 +95,7 @@ data class TrayPiece(
     val shape: PieceShape,
     val color: GlassColor,
     val cellColors: List<List<GlassColor?>>? = null,
+    val isRainbowBomb: Boolean = false,
     val used: Boolean = false,
 ) {
     /** Per-cell stained-glass color, defaulting to the piece color (Color Alchemy). */

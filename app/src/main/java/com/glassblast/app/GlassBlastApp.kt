@@ -303,6 +303,7 @@ private fun handleKey(controller: GameController, event: KeyEvent): Boolean {
                 val piece = controller.tray.getOrNull(index)
                 if (piece != null && !piece.used) {
                     soundEngine.playPickup()
+                    controller.cancelHammer()
                     controller.selectedUid = piece.uid
                     if (controller.keyboardCursor == null) {
                         controller.keyboardCursor = 3 to 3

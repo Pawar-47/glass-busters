@@ -59,6 +59,7 @@ import com.glassblast.app.ui.Icons
 import com.glassblast.app.ui.LocalPalette
 import com.glassblast.app.ui.LogoSize
 import com.glassblast.app.ui.ObstacleTile
+import com.glassblast.app.ui.RainbowBombTile
 import com.glassblast.app.ui.SansFont
 import com.glassblast.app.ui.StatAccent
 
@@ -112,7 +113,7 @@ fun ModeEmblem(mode: GameMode, modifier: Modifier = Modifier, size: EmblemSize =
         }
 
         GameMode.CLASSIC -> Box(Modifier.size(dimension).padding(2.dp)) {
-            GlassBlock(color = com.glassblast.app.model.GlassColor.SAPPHIRE)
+            RainbowBombTile()
         }
     }
 }

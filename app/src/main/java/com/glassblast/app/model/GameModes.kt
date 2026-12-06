@@ -21,12 +21,13 @@ data class GameModeInfo(
 val GAME_MODES: List<GameModeInfo> = listOf(
     GameModeInfo(
         id = GameMode.QUEST,
-        name = "Bottle Quest",
-        tagline = "Signature Crystal Harvest",
-        description = "Place luminous glass shapes on the 8x8 grid and shatter rows or " +
-            "columns across ornate elixir bottles to advance through escalating levels.",
-        objective = "Collect all crystal bottles on each board",
-        badgeText = "MAIN MODE",
+        name = "Elixir Quest",
+        tagline = "Bottle Splash & Prism Hammer",
+        description = "Harvest ornate crystal bottles to unleash + shaped elixir splashes! " +
+            "Thaw frozen bottle cases, charge your Prism Hammer to smash blockers, and " +
+            "conquer endless levels.",
+        objective = "Uncork every elixir bottle on each board",
+        badgeText = "SIGNATURE",
         gradientStart = 0xFFFBBF24,
         gradientEnd = 0xFFD97706,
         borderHex = 0xFFFDE68A,
@@ -34,27 +35,14 @@ val GAME_MODES: List<GameModeInfo> = listOf(
         darkHeaderText = true,
     ),
     GameModeInfo(
-        id = GameMode.BLITZ,
-        name = "Time Blitz",
-        tagline = "60-Second Arcade Rush",
-        description = "Race a ticking 60-second clock! Every cleared line adds bonus " +
-            "seconds, stopwatch crystals grant +8s, and multi-line combos ignite 2x Prism Fever.",
-        objective = "Maximize score before the timer hits zero",
-        badgeText = "TIMED RUSH",
-        gradientStart = 0xFF22D3EE,
-        gradientEnd = 0xFF0284C7,
-        borderHex = 0xFFA5F3FC,
-        glowRgba = 0x5922D3EE,
-        darkHeaderText = true,
-    ),
-    GameModeInfo(
         id = GameMode.ALCHEMY,
-        name = "Color Alchemy",
-        tagline = "Cluster Match-4 Synthesis",
-        description = "No line clears here — place stained-glass pieces to connect 4 or " +
-            "more matching colors! Clusters of 6+ unleash a 3x3 Prismatic Nova.",
-        objective = "Fulfill every color quota before moves run out",
-        badgeText = "COLOR PUZZLE",
+        name = "Prism Cascade",
+        tagline = "Gravity Drop & Chain Avalanches",
+        description = "True gravity physics! Dropped glass pieces tumble down to stack. " +
+            "Connect 4+ matching colors to shatter clusters and trigger multi-wave " +
+            "cascading chain reactions!",
+        objective = "Complete all color quotas before moves run out",
+        badgeText = "GRAVITY CHAIN",
         gradientStart = 0xFFF472B6,
         gradientEnd = 0xFF9333EA,
         borderHex = 0xFFF5D0FE,
@@ -62,12 +50,28 @@ val GAME_MODES: List<GameModeInfo> = listOf(
         darkHeaderText = false,
     ),
     GameModeInfo(
+        id = GameMode.BLITZ,
+        name = "Fever Rush 60",
+        tagline = "Timed Blitz · 3x Fever Frenzy",
+        description = "Beat the 60-second clock! Smash +8s stopwatch crystals and " +
+            "Cross-Laser Prisms. Fill your Fever Gauge to ignite 3x Score Frenzy with " +
+            "rapid-fit power shapes!",
+        objective = "Chain fast clears before the clock hits zero",
+        badgeText = "TIMED FRENZY",
+        gradientStart = 0xFF22D3EE,
+        gradientEnd = 0xFF0284C7,
+        borderHex = 0xFFA5F3FC,
+        glowRgba = 0x5922D3EE,
+        darkHeaderText = true,
+    ),
+    GameModeInfo(
         id = GameMode.VAULT,
-        name = "Vault Breaker",
-        tagline = "Limited-Moves Chamber Puzzle",
-        description = "Solve engineered crystal chambers with strict move limits. " +
-            "Crack 2-hit armored seals, route around obsidian pillars, and claim hidden relics.",
-        objective = "Shatter all seals & relics within the move cap",
+        name = "Vault Siege",
+        tagline = "Crystal Beams & Fortress Seals",
+        description = "Outsmart engineered fortress chambers within strict move limits. " +
+            "Fire piercing Cross-Lasers through obsidian pillars to crack 2-hit armored " +
+            "seals and relics.",
+        objective = "Shatter all fortress seals & relics in time",
         badgeText = "TACTICAL",
         gradientStart = 0xFF34D399,
         gradientEnd = 0xFF059669,
@@ -77,12 +81,13 @@ val GAME_MODES: List<GameModeInfo> = listOf(
     ),
     GameModeInfo(
         id = GameMode.CLASSIC,
-        name = "Classic Endless",
-        tagline = "Pure Zen Block Survival",
-        description = "Untimed 8x8 stained-glass puzzle purity. Keep the grid open, " +
-            "chain consecutive clears for soaring streaks, and chase your all-time high score.",
-        objective = "Survive as long as possible & build streaks",
-        badgeText = "ENDLESS",
+        name = "Prism Zenith",
+        tagline = "Endless Survival & Rainbow Bombs",
+        description = "High-stakes endless survival! Build streaks up to 10x, earn clutch " +
+            "Prism Hammers, and unleash Wild Rainbow Bombs that obliterate 3x3 clusters " +
+            "anywhere on the grid.",
+        objective = "Master streaks & chase the all-time record",
+        badgeText = "ENDLESS PRO",
         gradientStart = 0xFF60A5FA,
         gradientEnd = 0xFF2563EB,
         borderHex = 0xFFBFDBFE,

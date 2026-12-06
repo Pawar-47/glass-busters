@@ -13,12 +13,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -36,7 +39,10 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.glassblast.app.model.CellObstacle
 import com.glassblast.app.model.GlassColor
 import kotlin.math.max
@@ -252,6 +258,74 @@ private fun DrawScope.band(l: Float, t: Float, r: Float, b: Float, block: DrawSc
 }
 
 /* ============================================================================
+   WILD RAINBOW PRISM BOMB
+   ============================================================================ */
+
+@Composable
+fun RainbowBombTile(
+    modifier: Modifier = Modifier,
+    isGhost: Boolean = false,
+) {
+    val shape = RoundedCornerShape(26)
+    val star = remember {
+        PathParser().parsePathString(
+            "M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z",
+        ).toPath()
+    }
+
+    Box(
+        modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = if (isGhost) 0.65f else 1f }
+            .drawBehind {
+                val radius = size.minDimension * 0.74f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(Color(0x8CFFFFFF), Color(0x59FBBF24), Color.Transparent),
+                        center = Offset(size.width / 2f, size.height / 2f),
+                        radius = radius,
+                    ),
+                    radius = radius,
+                    center = Offset(size.width / 2f, size.height / 2f),
+                )
+            }
+            .clip(shape)
+            .background(
+                Brush.sweepGradient(
+                    listOf(
+                        Color(0xFFFF1F4B),
+                        Color(0xFFFFAE00),
+                        Color(0xFF00E676),
+                        Color(0xFF00E5FF),
+                        Color(0xFF2979FF),
+                        Color(0xFFD500F9),
+                        Color(0xFFFF1F4B),
+                    ),
+                ),
+                shape,
+            )
+            .border(2.dp, Color.White, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .fillMaxSize(0.58f)
+                .clip(RoundedCornerShape(50))
+                .background(Color(0xBF0F172A), RoundedCornerShape(50))
+                .border(1.dp, Color(0xCCFFFFFF), RoundedCornerShape(50)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(Modifier.fillMaxSize(0.78f)) {
+                val scale = size.minDimension / 24f
+                withTransform({ scale(scale, scale, pivot = Offset.Zero) }) {
+                    drawPath(star, Color(0xFFFFFDF0))
+                }
+            }
+        }
+    }
+}
+
+/* ============================================================================
    ORNATE CRYSTAL BOTTLE
    ============================================================================ */
 
@@ -282,6 +356,7 @@ fun GlassBottleToken(
     color: GlassColor,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    iceLocked: Boolean = false,
     isHighlightClear: Boolean = false,
 ) {
     val material = GLASS_MATERIALS.getValue(color)
@@ -312,6 +387,46 @@ fun GlassBottleToken(
                 },
         ) {
             drawBottle(material, geometry, isHighlightClear)
+        }
+
+        // Frozen casing overlay: one hit thaws the bottle before it can be harvested
+        if (iceLocked) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .clip(RoundedCornerShape(22))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                Color(0x85A5F3FC),
+                                Color(0x4038BDF8),
+                                Color(0x8FE0F2FE),
+                            ),
+                            start = Offset(0f, 0f),
+                            end = Offset(1f, 1f),
+                        ),
+                    )
+                    .border(2.dp, Color(0xFFA5F3FC), RoundedCornerShape(22)),
+            ) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(2.dp)
+                        .clip(RoundedCornerShape(4))
+                        .background(Color(0xD9062B45), RoundedCornerShape(4))
+                        .padding(horizontal = 4.dp),
+                ) {
+                    Text(
+                        "ICE",
+                        style = TextStyle(
+                            fontFamily = MonoFont,
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color(0xFFA5F3FC),
+                        ),
+                    )
+                }
+            }
         }
     }
 }
@@ -447,6 +562,29 @@ fun ObstacleTile(
     val context = LocalContext.current
     when (obstacle) {
         CellObstacle.PILLAR -> Canvas(modifier.fillMaxSize()) { drawPillar() }
+
+        CellObstacle.LASER -> {
+            val geometry = remember { LaserGeometry() }
+            Box(
+                modifier.fillMaxSize()
+                    .background(
+                        Brush.linearGradient(
+                            listOf(Color(0xFFF472B6), Color(0xFF9333EA), Color(0xFF4C1D95)),
+                        ),
+                        RoundedCornerShape(22),
+                    )
+                    .border(
+                        2.dp,
+                        if (isHighlightClear) Color(0xFFFFFFFF) else Color(0xFFF5D0FE),
+                        RoundedCornerShape(22),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.fillMaxSize(0.82f)) {
+                    drawLaser(geometry, isHighlightClear)
+                }
+            }
+        }
 
         CellObstacle.STOPWATCH -> {
             val geometry = remember { StopwatchGeometry() }
@@ -634,6 +772,44 @@ private fun DrawScope.drawStopwatch(
         baselineY = 34f * scale,
     )
     drawPath(label, Color(0xFFFFFDF0))
+}
+
+private class LaserGeometry {
+    private fun parse(data: String): Path = PathParser().parsePathString(data).toPath()
+
+    val beams: Path = parse("M18 3 L18 33 M3 18 L33 18")
+    val diamond: Path = parse("M18 8 L28 18 L18 28 L8 18 Z")
+    val core: Path = parse("M14.5 18a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0")
+}
+
+private fun DrawScope.drawLaser(geometry: LaserGeometry, highlight: Boolean) {
+    val w = size.minDimension
+    if (w <= 0f) return
+    val scale = w / 36f
+
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0xB8D946EF).copy(alpha = if (highlight) 0.9f else 0.55f),
+                Color.Transparent,
+            ),
+            center = Offset(w / 2f, w / 2f),
+            radius = w * 0.55f,
+        ),
+        radius = w * 0.55f,
+        center = Offset(w / 2f, w / 2f),
+    )
+
+    withTransform({ scale(scale, scale, pivot = Offset.Zero) }) {
+        drawPath(
+            geometry.beams,
+            Color(0xFFFDE047),
+            style = Stroke(width = 3.2f, cap = StrokeCap.Round),
+        )
+        drawPath(geometry.diamond, Color(0xFFFAE8FF))
+        drawPath(geometry.diamond, Color(0xFF581C87), style = Stroke(width = 2f))
+        drawPath(geometry.core, Color(0xFFF59E0B))
+    }
 }
 
 private fun DrawScope.drawSeal(

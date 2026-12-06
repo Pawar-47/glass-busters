@@ -89,6 +89,7 @@ import com.glassblast.app.ui.IconGlyph
 import com.glassblast.app.ui.Icons
 import com.glassblast.app.ui.LocalPalette
 import com.glassblast.app.ui.ObstacleTile
+import com.glassblast.app.ui.RainbowBombTile
 import com.glassblast.app.ui.SansFont
 import com.glassblast.app.ui.DisplayFont
 import com.glassblast.app.ui.MonoFont
@@ -166,13 +167,18 @@ fun GameStage(
             levelBottleColors = controller.levelBottleColors,
             timeLeft = controller.timeLeft,
             feverTimeLeft = controller.feverTimeLeft,
+            feverCharge = controller.feverCharge,
             movesLeft = controller.movesLeft,
             vaultRemainingTargets = vaultRemaining,
             vaultTotalTargets = controller.vaultTotalTargets,
             alchemyQuotas = controller.alchemyQuotas,
             streak = controller.streak,
+            hammerCount = controller.hammerCount,
+            hammerCharge = controller.hammerCharge,
+            hammerMode = controller.hammerMode,
             theme = controller.settings.theme,
             soundEnabled = controller.settings.soundEnabled,
+            onToggleHammer = { controller.toggleHammer() },
             onToggleTheme = onToggleTheme,
             onToggleSound = onToggleSound,
             onPause = onPause,
@@ -213,6 +219,7 @@ fun GameStage(
                 previewRows = previewRows,
                 previewCols = previewCols,
                 alchemyPreview = alchemyPreview,
+                hammerMode = controller.hammerMode,
                 feverActive = feverActive,
                 onCellClick = { row, col -> controller.handleCellTap(row, col) },
             )
@@ -223,7 +230,7 @@ fun GameStage(
             trayHeight = trayHeight,
             draggingUid = if (drag?.hasMoved == true) drag?.piece?.uid else null,
             onDragStart = { piece, root ->
-                soundEngine.playPickup()
+                controller.startDrag(piece)
                 drag = DragState(
                     piece = piece,
                     pointerX = root.x,
@@ -299,7 +306,11 @@ fun GameStage(
                             val filled = piece.shape.matrix[r][c] == 1
                             Box(Modifier.size(cellPx.dp)) {
                                 if (filled) {
-                                    GlassBlock(color = piece.colorAt(r, c))
+                                    if (piece.isRainbowBomb) {
+                                        RainbowBombTile()
+                                    } else {
+                                        GlassBlock(color = piece.colorAt(r, c))
+                                    }
                                 }
                             }
                         }
@@ -320,6 +331,7 @@ private fun GameBoardView(
     previewRows: List<Int>,
     previewCols: List<Int>,
     alchemyPreview: Set<String>,
+    hammerMode: Boolean,
     feverActive: Boolean,
     onCellClick: (Int, Int) -> Unit,
 ) {
@@ -370,7 +382,13 @@ private fun GameBoardView(
                     val radius = size.minDimension * 0.72f
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = if (feverActive) {
+                            colors = if (hammerMode) {
+                                listOf(
+                                    Color(0x70F472B6),
+                                    Color(0x47A855F7),
+                                    Color.Transparent,
+                                )
+                            } else if (feverActive) {
                                 listOf(
                                     Color(0x73FBBF24),
                                     Color(0x40EC4899),
@@ -405,10 +423,10 @@ private fun GameBoardView(
                     val lip = 10.dp.toPx()
                     val corner = CornerRadius(24.dp.toPx())
                     drawRoundRect(
-                        color = if (feverActive) {
-                            Color(0x5992400E)
-                        } else {
-                            palette.boardLip
+                        color = when {
+                            hammerMode -> Color(0x59581C87)
+                            feverActive -> Color(0x5992400E)
+                            else -> palette.boardLip
                         },
                         topLeft = Offset(0f, lip + 12.dp.toPx()),
                         size = Size(size.width, size.height),
@@ -423,12 +441,14 @@ private fun GameBoardView(
                 }
                 .clip(boardShape)
                 .background(
-                    if (feverActive) {
-                        Brush.verticalGradient(
+                    when {
+                        hammerMode -> Brush.verticalGradient(
+                            listOf(Color(0xFFF472B6), Color(0xFF9333EA), Color(0xFF581C87)),
+                        )
+                        feverActive -> Brush.verticalGradient(
                             listOf(Color(0xFFFDE047), Color(0xFFF59E0B), Color(0xFFD97706)),
                         )
-                    } else {
-                        Brush.verticalGradient(
+                        else -> Brush.verticalGradient(
                             listOf(
                                 palette.boardOuterTop,
                                 palette.boardOuterMid,
@@ -438,7 +458,15 @@ private fun GameBoardView(
                     },
                     boardShape,
                 )
-                .border(2.dp, if (feverActive) Color(0xFFFFFBEB) else palette.boardBevel, boardShape)
+                .border(
+                    2.dp,
+                    when {
+                        hammerMode -> Color(0xFFFAE8FF)
+                        feverActive -> Color(0xFFFFFBEB)
+                        else -> palette.boardBevel
+                    },
+                    boardShape,
+                )
                 .padding(framePad.dp),
         ) {
             // Recessed inner crystal grid well
@@ -509,10 +537,34 @@ private fun GameBoardView(
                                     previewCols = previewCols.toSet(),
                                     alchemyPreview = alchemyPreview,
                                     clearingProgress = clearProgress,
+                                    hammerMode = hammerMode,
                                     onCellClick = onCellClick,
                                 )
                             }
                         }
+                    }
+                }
+
+                if (hammerMode) {
+                    Box(
+                        Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 2.dp)
+                            .clip(RoundedCornerShape(12))
+                            .background(Color(0xFFFBBF24), RoundedCornerShape(12))
+                            .border(1.dp, Color(0xFFFDE68A), RoundedCornerShape(12))
+                            .padding(horizontal = 12.dp, vertical = 2.dp),
+                    ) {
+                        Text(
+                            text = "TAP ANY GLASS BLOCK OR SEAL TO SMASH",
+                            style = TextStyle(
+                                fontFamily = SansFont,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 0.04.em,
+                                color = Color(0xFF0F172A),
+                            ),
+                        )
                     }
                 }
 
@@ -537,6 +589,7 @@ private fun RowScope.BoardCell(
     previewCols: Set<Int>,
     alchemyPreview: Set<String>,
     clearingProgress: Float,
+    hammerMode: Boolean,
     onCellClick: (Int, Int) -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -551,7 +604,15 @@ private fun RowScope.BoardCell(
         controller.keyboardCursor?.second == col
 
     val ghostColor = ghostColorAt(ghost, row, col)
+    val ghostIsRainbowBomb = ghost != null && ghost.piece.isRainbowBomb
     val obstacle = cell.obstacle
+
+    val hammerValidTarget = hammerMode && (
+        cell.color != null ||
+            obstacle == CellObstacle.SEAL2 ||
+            obstacle == CellObstacle.SEAL1 ||
+            (cell.bottle != null && cell.iceLocked)
+        )
 
     val clearScale = if (isClearing) {
         1f - 0.75f * ((clearingProgress - 0.4f) / 0.6f).coerceIn(0f, 1f)
@@ -572,9 +633,22 @@ private fun RowScope.BoardCell(
             .background(palette.boardWell, RoundedCornerShape(20))
             .border(
                 1.dp,
-                if (isCursor) Color(0xFFFDE047) else palette.boardWellEdge,
+                when {
+                    hammerValidTarget -> Color(0xFFFDE047)
+                    isCursor -> Color(0xFFFDE047)
+                    else -> palette.boardWellEdge
+                },
                 RoundedCornerShape(20),
             )
+            .drawBehind {
+                if (hammerValidTarget) {
+                    drawRoundRect(
+                        color = Color(0x40FBBF24),
+                        style = Stroke(width = 2.dp.toPx()),
+                        cornerRadius = CornerRadius(20.dp.toPx()),
+                    )
+                }
+            }
             .pointerInput(row, col) {
                 detectTapGestures { onCellClick(row, col) }
             },
@@ -638,21 +712,27 @@ private fun RowScope.BoardCell(
             ) {
                 GlassBottleToken(
                     color = cell.bottle,
+                    iceLocked = cell.iceLocked,
                     isHighlightClear = isHighlightClear,
                 )
             }
         }
 
-        if (ghostColor != null && cell.color == null && cell.bottle == null &&
+        if ((ghostColor != null || ghostIsRainbowBomb) &&
+            cell.color == null && cell.bottle == null &&
             obstacle == CellObstacle.NONE && ghost != null
         ) {
             Box(Modifier.matchParentSize().padding(1.dp)) {
                 if (ghost.valid) {
-                    GlassBlock(
-                        color = ghostColor,
-                        isGhost = true,
-                        isHighlightClear = isHighlightClear,
-                    )
+                    if (ghostIsRainbowBomb) {
+                        RainbowBombTile(isGhost = true)
+                    } else {
+                        GlassBlock(
+                            color = ghostColor ?: ghost.piece.color,
+                            isGhost = true,
+                            isHighlightClear = isHighlightClear,
+                        )
+                    }
                 } else {
                     Box(
                         Modifier
@@ -853,6 +933,7 @@ private fun RowScope.TrayPieceSlot(
     val cols = piece.shape.cols
 
     val cellPx = when {
+        piece.isRainbowBomb -> min(34, miniCellSize + 14)
         max(rows, cols) >= 5 -> max(9, miniCellSize - 2)
         max(rows, cols) <= 2 -> miniCellSize + 4
         else -> miniCellSize
@@ -916,6 +997,9 @@ private fun RowScope.TrayPieceSlot(
             .background(
                 when {
                     isUsed -> Brush.verticalGradient(listOf(palette.traySlot, palette.traySlot))
+                    piece.isRainbowBomb -> Brush.radialGradient(
+                        listOf(Color(0x57FBBF24), palette.traySlot),
+                    )
                     isSelected -> Brush.radialGradient(listOf(material.glow, palette.traySlot))
                     else -> Brush.radialGradient(listOf(Color(0x14FFFFFF), palette.traySlot))
                 },
@@ -925,6 +1009,7 @@ private fun RowScope.TrayPieceSlot(
                 2.dp,
                 when {
                     isSelected -> Color(0xFFFDE047)
+                    piece.isRainbowBomb && !isUsed -> Color(0xFFFBBF24)
                     isDragging -> material.topBevel
                     else -> palette.traySlotBorder
                 },
@@ -932,6 +1017,27 @@ private fun RowScope.TrayPieceSlot(
             ),
         contentAlignment = Alignment.Center,
     ) {
+        if (!isUsed && piece.isRainbowBomb) {
+            Box(
+                Modifier
+                    .align(Alignment.TopStart)
+                    .padding(4.dp)
+                    .background(Color(0xFFFBBF24), RoundedCornerShape(4.dp))
+                    .padding(horizontal = 4.dp, vertical = 1.dp),
+            ) {
+                Text(
+                    text = "WILD",
+                    style = TextStyle(
+                        fontFamily = DisplayFont,
+                        fontSize = 8.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF0F172A),
+                        letterSpacing = 0.04.em,
+                    ),
+                )
+            }
+        }
+
         if (!isUsed && isSelected) {
             Box(
                 Modifier
@@ -983,7 +1089,11 @@ private fun RowScope.TrayPieceSlot(
                         for (c in 0 until cols) {
                             Box(Modifier.size(cellPx.dp)) {
                                 if (piece.shape.matrix[r][c] == 1) {
-                                    GlassBlock(color = piece.colorAt(r, c))
+                                    if (piece.isRainbowBomb) {
+                                        RainbowBombTile()
+                                    } else {
+                                        GlassBlock(color = piece.colorAt(r, c))
+                                    }
                                 }
                             }
                         }
@@ -1062,13 +1172,18 @@ fun TopHud(
     levelBottleColors: List<GlassColor>,
     timeLeft: Double,
     feverTimeLeft: Double,
+    feverCharge: Int,
     movesLeft: Int,
     vaultRemainingTargets: Int,
     vaultTotalTargets: Int,
     alchemyQuotas: List<com.glassblast.app.model.AlchemyQuota>,
     streak: Int,
+    hammerCount: Int,
+    hammerCharge: Int,
+    hammerMode: Boolean,
     theme: ThemeMode,
     soundEnabled: Boolean,
+    onToggleHammer: () -> Unit,
     onToggleTheme: () -> Unit,
     onToggleSound: () -> Unit,
     onPause: () -> Unit,
@@ -1174,7 +1289,7 @@ fun TopHud(
                                             filled = true,
                                         )
                                         Text(
-                                            text = "2X",
+                                            text = "3X",
                                             style = TextStyle(
                                                 fontFamily = MonoFont,
                                                 fontSize = 9.sp,
@@ -1271,6 +1386,55 @@ fun TopHud(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (mode == GameMode.QUEST || mode == GameMode.VAULT || mode == GameMode.CLASSIC) {
+                GameIconButton(
+                    label = if (hammerCount > 0) {
+                        if (hammerMode) {
+                            "Cancel Prism Hammer"
+                        } else {
+                            "Use Prism Hammer ($hammerCount ready)"
+                        }
+                    } else {
+                        "Prism Hammer charging ($hammerCharge/3 clears)"
+                    },
+                    variant = if (hammerMode) {
+                        GameButtonVariant.PRIMARY
+                    } else if (hammerCount > 0) {
+                        GameButtonVariant.SECONDARY
+                    } else {
+                        GameButtonVariant.NEUTRAL
+                    },
+                    compact = true,
+                    onClick = onToggleHammer,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        IconGlyph(
+                            icon = Icons.Hammer,
+                            tint = if (hammerMode) Color(0xFF1E1403) else Color.White,
+                            iconSize = 16.dp,
+                        )
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomEnd)
+                                .offset(x = 4.dp, y = 4.dp)
+                                .background(Color(0xFF0F172A), RoundedCornerShape(4.dp))
+                                .border(1.dp, Color(0x99FBBF24), RoundedCornerShape(4.dp))
+                                .padding(horizontal = 3.dp),
+                        ) {
+                            Text(
+                                text = if (hammerCount > 0) hammerCount.toString() else "$hammerCharge/3",
+                                style = TextStyle(
+                                    fontFamily = MonoFont,
+                                    fontSize = 8.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = Color(0xFFFCD34D),
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+
             GameIconButton(
                 label = if (theme == ThemeMode.DARK) "Switch to light theme" else "Switch to dark theme",
                 variant = GameButtonVariant.NEUTRAL,
@@ -1443,6 +1607,28 @@ private fun BlitzObjective(timeLeft: Double, feverTimeLeft: Double) {
                     fontWeight = FontWeight.Black,
                     color = if (isLowTime) Color(0xFFFDA4AF) else Color(0xFFA5F3FC),
                 ),
+            )
+        }
+
+        Box(
+            Modifier
+                .padding(top = 4.dp)
+                .width(56.dp)
+                .height(6.dp)
+                .clip(RoundedCornerShape(50))
+                .background(Color(0xB30F172A), RoundedCornerShape(50)),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(
+                        if (feverTimeLeft > 0) {
+                            1f
+                        } else {
+                            (feverCharge / 4f).coerceIn(0f, 1f)
+                        },
+                    )
+                    .background(Color(0xFFFDE047), RoundedCornerShape(50)),
             )
         }
 

@@ -1,6 +1,8 @@
 package com.glassblast.app.audio
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.Voice
 import java.util.Locale
@@ -15,16 +17,17 @@ private val PHRASE_POOLS: Map<Int, List<String>> = mapOf(
     4 to listOf("Incredible!", "You're on fire!", "Unstoppable!"),
 )
 
-// Curated local female English voices across Android devices
-private val PREFERRED_FEMALE_VOICES = listOf(
+// Priority female voice names across Android TTS engines
+private val PREFERRED_FEMALE_PATTERNS = listOf(
+    "microsoft aria",
+    "microsoft jenny",
+    "microsoft zira",
+    "microsoft hazel",
     "samantha",
     "ava",
     "allison",
     "karen",
     "victoria",
-    "microsoft aria",
-    "microsoft jenny",
-    "microsoft zira",
     "google us english",
     "google uk english female",
     "serena",
@@ -32,16 +35,24 @@ private val PREFERRED_FEMALE_VOICES = listOf(
     "moira",
     "fiona",
     "kate",
+    "en-us-x-sfg",
+    "en-us-x-tpf",
+    "en-us-x-iob",
+    "en-gb-x-gba",
     "female",
     "woman",
 )
 
-private val MALE_VOICE_PATTERN =
-    Regex("\\b(david|mark|alex|daniel|fred|george|thomas|guy|ryan|male)\\b", RegexOption.IGNORE_CASE)
+private val LIKELY_MALE_PATTERN = Regex(
+    "\\b(david|mark|alex|daniel|fred|george|thomas|guy|ryan|richard|james|oliver|arthur" +
+        "|male|en-us-x-iom|en-us-x-tpd)\\b",
+    RegexOption.IGNORE_CASE,
+)
 
 /**
- * Warm offline female voice announcements played on major clears, mirrored from the original
- * SpeechSynthesis engine (same phrase pools, cooldown rules and voice scoring).
+ * Warm offline female voice announcements with the same phrase pools, cooldowns and
+ * voice scoring as the original engine. The Android TTS engine needs no gesture unlock;
+ * declarations stay for parity with the web implementation.
  */
 class VoiceCelebrations {
     private var soundEnabled = true
@@ -49,9 +60,12 @@ class VoiceCelebrations {
     private var tts: TextToSpeech? = null
     private var ready = false
     private var selectedVoice: Voice? = null
+    private var unlocked = false
     private var lastSpokenAt = 0L
     private var lastTier = 1
     private val recentPhrases = mutableListOf<String>()
+    private val handler = Handler(Looper.getMainLooper())
+    private var pendingSpeak: Runnable? = null
 
     fun init(context: Context) {
         tts = TextToSpeech(context.applicationContext) { status ->
@@ -75,7 +89,20 @@ class VoiceCelebrations {
         }
     }
 
+    fun unlock() {
+        resolveVoice()
+        if (unlocked) return
+        unlocked = true
+        try {
+            tts?.stop()
+        } catch (_: Throwable) {
+            // Engine not ready yet
+        }
+    }
+
     fun stop() {
+        pendingSpeak?.let { handler.removeCallbacks(it) }
+        pendingSpeak = null
         try {
             tts?.stop()
         } catch (_: Throwable) {
@@ -93,27 +120,27 @@ class VoiceCelebrations {
 
         if (voices.isEmpty()) return
 
-        val englishVoices = voices.filter { it.locale?.language?.lowercase()?.startsWith("en") == true }
+        val englishVoices = voices.filter {
+            it.locale?.language?.lowercase()?.startsWith("en") == true
+        }
         val pool = if (englishVoices.isNotEmpty()) englishVoices else voices
 
         var best: Voice? = null
-        var bestScore = -1
+        var bestScore = -999
 
         for (voice in pool) {
             val nameLower = voice.name.lowercase()
             var score = 0
-            // Prefer local offline voices first
-            if (!voice.isNetworkConnectionRequired) score += 20
+            if (!voice.isNetworkConnectionRequired) score += 25
             if (nameLower.contains("natural") || nameLower.contains("enhanced")) {
-                score += 15
+                score += 18
             }
-            val matchIndex = PREFERRED_FEMALE_VOICES.indexOfFirst { nameLower.contains(it) }
+            val matchIndex = PREFERRED_FEMALE_PATTERNS.indexOfFirst { nameLower.contains(it) }
             if (matchIndex != -1) {
-                score += 100 - matchIndex
+                score += 120 - matchIndex * 2
             }
-            // Avoid obviously male voices when female alternatives exist
-            if (MALE_VOICE_PATTERN.containsMatchIn(nameLower)) {
-                score -= 60
+            if (LIKELY_MALE_PATTERN.containsMatchIn(nameLower)) {
+                score -= 90
             }
             if (score > bestScore) {
                 bestScore = score
@@ -135,43 +162,85 @@ class VoiceCelebrations {
     }
 
     /**
-     * Announces an achievement using a warm offline female voice + musical shimmer chime.
-     * Prevents overlapping speech, respects cooldowns and skips duplicate phrases.
+     * Plays an encouraging offline female voice celebration with a synchronized shimmer chime.
+     * Respects cooldowns, avoids overlapping speech and only interrupts for a forced tier 4.
      */
-    fun celebrate(tier: CelebrationTier, customPhrase: String? = null): String? {
-        if (!soundEnabled || !voiceEnabled) return null
+    fun celebrate(
+        tier: CelebrationTier,
+        phrase: String? = null,
+        force: Boolean = false,
+    ): String? {
+        if (!force && (!soundEnabled || !voiceEnabled)) return null
 
         val now = System.currentTimeMillis()
-        val minCooldown = if (tier == 4) 1200L else 2800L
+        val minCooldown = if (tier == 4) 1200L else 2200L
 
-        // Prevent rapid-fire overlap unless a Tier 4 milestone overrides a lower tier
-        if (now - lastSpokenAt < minCooldown && !(tier == 4 && lastTier < 4)) {
+        if (!force && now - lastSpokenAt < minCooldown && !(tier == 4 && lastTier < 4)) {
             return null
         }
 
-        val phrase = customPhrase ?: pickPhrase(tier)
+        val chosen = phrase ?: pickPhrase(tier)
         lastSpokenAt = now
         lastTier = max(lastTier, tier)
 
-        // Play warm crystalline shimmer chime synchronised with the announcement
-        soundEngine.playAchievementChime(tier)
+        if (soundEnabled) {
+            soundEngine.playAchievementChime(tier)
+        }
 
-        val engine = tts
-        if (engine != null && ready) {
+        val engine = tts ?: return chosen
+
+        pendingSpeak?.let { handler.removeCallbacks(it) }
+        pendingSpeak = null
+
+        val speaking = try {
+            engine.isSpeaking
+        } catch (_: Throwable) {
+            false
+        }
+
+        if (speaking) {
+            if (tier < 4 && !force) {
+                // Do not interrupt active speech with lower-tier praise
+                return chosen
+            }
             try {
                 engine.stop()
-                if (selectedVoice == null) resolveVoice()
-                selectedVoice?.let { engine.voice = it }
-                engine.setPitch(if (tier >= 3) 1.1f else 1.06f)
-                engine.setSpeechRate(if (tier >= 3) 1.05f else 1.02f)
-                engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "glass-blast-celebration")
             } catch (_: Throwable) {
-                // Fallback chime already played above
+                // Ignore engine stop races
             }
         }
 
-        return phrase
+        val runnable = Runnable {
+            pendingSpeak = null
+            speakNow(engine, chosen, tier)
+        }
+        // Wait 60ms after stopping before speaking again, as the original engine does
+        pendingSpeak = runnable
+        handler.postDelayed(runnable, 60)
+
+        return chosen
     }
+
+    private fun speakNow(engine: TextToSpeech, phrase: String, tier: Int) {
+        try {
+            resolveVoice()
+            selectedVoice?.let { engine.voice = it }
+            // Warm, cheerful, encouraging female pitch & cadence
+            engine.setPitch(if (tier >= 3) 1.14f else 1.1f)
+            engine.setSpeechRate(if (tier >= 3) 1.03f else 1.0f)
+            engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "glass-blast-celebration")
+        } catch (_: Throwable) {
+            // The chime already provided feedback
+        }
+    }
+
+    fun testVoice(): String {
+        unlock()
+        return celebrate(3, "Amazing! Keep it up!", force = true) ?: "Amazing! Keep it up!"
+    }
+
+    @Suppress("unused")
+    private fun isReady(): Boolean = ready
 }
 
 val voiceCelebrations = VoiceCelebrations()
