@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import com.glassblast.app.model.GAME_MODES
 import com.glassblast.app.model.GameMode
 import com.glassblast.app.model.GameStats
+import com.glassblast.app.ui.ControlShape
 import com.glassblast.app.ui.DisplayFont
 import com.glassblast.app.ui.GameButton
 import com.glassblast.app.ui.GameButtonSize
@@ -46,6 +47,7 @@ import com.glassblast.app.ui.GamePanel
 import com.glassblast.app.ui.IconGlyph
 import com.glassblast.app.ui.Icons
 import com.glassblast.app.ui.LocalPalette
+import com.glassblast.app.ui.PanelShape
 import com.glassblast.app.ui.SansFont
 import com.glassblast.app.ui.grouped
 
@@ -208,12 +210,12 @@ fun ModeSelectScreen(
                                                 .size(60.dp)
                                                 .background(
                                                     palette.panelAlt,
-                                                    RoundedCornerShape(16),
+                                                    PanelShape,
                                                 )
                                                 .border(
                                                     2.dp,
                                                     Color(modeInfo.borderHex),
-                                                    RoundedCornerShape(16),
+                                                    PanelShape,
                                                 ),
                                             contentAlignment = Alignment.Center,
                                         ) {
@@ -266,12 +268,12 @@ fun ModeSelectScreen(
                                             Modifier
                                                 .background(
                                                     palette.panelAlt,
-                                                    RoundedCornerShape(12),
+                                                    ControlShape,
                                                 )
                                                 .border(
                                                     1.dp,
                                                     palette.panelBorder,
-                                                    RoundedCornerShape(12),
+                                                    ControlShape,
                                                 )
                                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                                             verticalAlignment = Alignment.CenterVertically,

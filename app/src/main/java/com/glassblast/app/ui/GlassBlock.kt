@@ -97,7 +97,7 @@ private fun DrawScope.drawGlassBlock(
     if (w <= 0f) return
 
     val alpha = if (ghost) 0.56f else 1f
-    val radius = w * 0.22f
+    val radius = w * 0.14f
     val shape = Path().apply { addRoundRect(RoundRect(0f, 0f, w, w, radius, radius)) }
 
     // Luminous bloom around the facet
@@ -195,7 +195,7 @@ private fun DrawScope.drawGlassBlock(
         ),
         topLeft = Offset(inset, inset),
         size = Size(innerSize, innerSize),
-        cornerRadius = CornerRadius(innerSize * 0.18f),
+        cornerRadius = CornerRadius(innerSize * 0.10f),
         alpha = alpha,
     )
 
@@ -267,7 +267,7 @@ fun RainbowBombTile(
     modifier: Modifier = Modifier,
     isGhost: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(26)
+    val shape = PanelShape
     val star = remember {
         PathParser().parsePathString(
             "M12 2 L14.5 9.5 L22 12 L14.5 14.5 L12 22 L9.5 14.5 L2 12 L9.5 9.5 Z",
@@ -395,7 +395,7 @@ fun GlassBottleToken(
             Box(
                 Modifier
                     .matchParentSize()
-                    .clip(RoundedCornerShape(22))
+                    .clip(ControlShape)
                     .background(
                         Brush.linearGradient(
                             listOf(
@@ -407,7 +407,7 @@ fun GlassBottleToken(
                             end = Offset(1f, 1f),
                         ),
                     )
-                    .border(2.dp, Color(0xFFA5F3FC), RoundedCornerShape(22)),
+                    .border(2.dp, Color(0xFFA5F3FC), ControlShape),
             ) {
                 Box(
                     Modifier
@@ -572,12 +572,12 @@ fun ObstacleTile(
                         Brush.linearGradient(
                             listOf(Color(0xFFF472B6), Color(0xFF9333EA), Color(0xFF4C1D95)),
                         ),
-                        RoundedCornerShape(22),
+                        ControlShape,
                     )
                     .border(
                         2.dp,
                         if (isHighlightClear) Color(0xFFFFFFFF) else Color(0xFFF5D0FE),
-                        RoundedCornerShape(22),
+                        ControlShape,
                     ),
                 contentAlignment = Alignment.Center,
             ) {
@@ -595,12 +595,12 @@ fun ObstacleTile(
                         Brush.linearGradient(
                             listOf(Color(0xFF38BDF8), Color(0xFF0284C7), Color(0xFF075985)),
                         ),
-                        RoundedCornerShape(22),
+                        ControlShape,
                     )
                     .border(
                         2.dp,
                         if (isHighlightClear) Color(0xFFFFFFFF) else Color(0xFFBAE6FD),
-                        RoundedCornerShape(22),
+                        ControlShape,
                     ),
                 contentAlignment = Alignment.Center,
             ) {
@@ -625,7 +625,7 @@ fun ObstacleTile(
                                 listOf(Color(0xFFE2E8F0), Color(0xFF64748B), Color(0xFF334155)),
                             )
                         },
-                        RoundedCornerShape(22),
+                        ControlShape,
                     )
                     .border(
                         2.dp,
@@ -634,7 +634,7 @@ fun ObstacleTile(
                             cracked -> Color(0xFFA7F3D0)
                             else -> Color(0xFFF8FAFC)
                         },
-                        RoundedCornerShape(22),
+                        ControlShape,
                     ),
             ) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -650,7 +650,7 @@ fun ObstacleTile(
 private fun DrawScope.drawPillar() {
     val w = size.minDimension
     if (w <= 0f) return
-    val radius = w * 0.22f
+    val radius = w * 0.14f
 
     drawRoundRect(
         brush = Brush.linearGradient(
@@ -678,14 +678,14 @@ private fun DrawScope.drawPillar() {
         ),
         topLeft = Offset(inset, inset),
         size = Size(innerSize, innerSize),
-        cornerRadius = CornerRadius(innerSize * 0.14f),
+        cornerRadius = CornerRadius(innerSize * 0.08f),
     )
     drawRoundRect(
         color = Color(0x8CFBBF24),
         style = Stroke(width = max(1f, w * 0.022f)),
         topLeft = Offset(inset, inset),
         size = Size(innerSize, innerSize),
-        cornerRadius = CornerRadius(innerSize * 0.14f),
+        cornerRadius = CornerRadius(innerSize * 0.08f),
     )
 
     // Amber chamber core diamond

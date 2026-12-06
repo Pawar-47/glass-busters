@@ -67,7 +67,7 @@ fun GamePanel(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val palette = LocalPalette.current
-    val shape = RoundedCornerShape(24)
+    val shape = PanelShape
     val lip = palette.panelLip
     val lipOffset = palette.panelLipOffset
 
@@ -75,7 +75,7 @@ fun GamePanel(
         modifier
             .drawBehind {
                 val offset = lipOffset.toPx()
-                val corner = CornerRadius(24.dp.toPx())
+                val corner = CornerRadius(Radii.panel.toPx())
                 drawRoundRect(
                     color = palette.panelAmbient,
                     topLeft = Offset(0f, offset + 6.dp.toPx()),
@@ -103,7 +103,7 @@ fun GamePanel(
                         color = palette.panelHighlight,
                         topLeft = Offset(0f, 0f),
                         size = Size(size.width, 2.dp.toPx()),
-                        cornerRadius = CornerRadius(24.dp.toPx()),
+                        cornerRadius = CornerRadius(Radii.panel.toPx()),
                     )
                 },
         ) {
@@ -226,11 +226,7 @@ fun GameButton(
         GameButtonSize.MD -> 8.dp
         GameButtonSize.LG -> 10.dp
     }
-    val radius = when (size) {
-        GameButtonSize.SM -> 12.dp
-        GameButtonSize.LG -> 16.dp
-        else -> 16.dp
-    }
+    val radius = Radii.control
     val shape = RoundedCornerShape(radius)
 
     Box(
@@ -295,14 +291,14 @@ fun GameIconButton(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val size = if (compact) 36.dp else 44.dp
-    val shape = RoundedCornerShape(12.dp)
+    val shape = ControlShape
 
     Box(
         modifier
             .size(size)
             .offset(y = if (pressed) 2.dp else 0.dp)
             .drawBehind {
-                val corner = CornerRadius(12.dp.toPx())
+                val corner = CornerRadius(Radii.control.toPx())
                 drawRoundRect(
                     color = skin.shadow,
                     topLeft = Offset(0f, 3.dp.toPx() + 4.dp.toPx()),
@@ -344,7 +340,7 @@ fun GameStatTile(
     accent: StatAccent = StatAccent.SAPPHIRE,
 ) {
     val palette = LocalPalette.current
-    val shape = RoundedCornerShape(16)
+    val shape = ControlShape
     val accentColor = when (accent) {
         StatAccent.GOLD -> Color(0xFFFBBF24)
         StatAccent.EMERALD -> Color(0xFF34D399)
@@ -394,7 +390,7 @@ fun GameToggle(
     icon: (@Composable () -> Unit)? = null,
 ) {
     val palette = LocalPalette.current
-    val shape = RoundedCornerShape(16)
+    val shape = ControlShape
     val knob = animateDpAsState(
         targetValue = if (checked) 24.dp else 2.dp,
         label = "toggle-knob",
@@ -420,8 +416,8 @@ fun GameToggle(
                 Modifier
                     .padding(end = 12.dp)
                     .size(40.dp)
-                    .background(palette.panel, RoundedCornerShape(12))
-                    .border(2.dp, palette.panelBorder, RoundedCornerShape(12)),
+                    .background(palette.panel, ControlShape)
+                    .border(2.dp, palette.panelBorder, ControlShape),
                 contentAlignment = Alignment.Center,
             ) {
                 CompositionLocalProvider(LocalContentColor provides palette.textAccent) {
@@ -595,8 +591,8 @@ fun GameModal(
                             Box(
                                 Modifier
                                     .size(36.dp)
-                                    .clip(RoundedCornerShape(12))
-                                    .background(Color(0x33000000), RoundedCornerShape(12))
+                                    .clip(ControlShape)
+                                    .background(Color(0x33000000), ControlShape)
                                     .clickable(
                                         interactionSource = remember { MutableInteractionSource() },
                                         indication = null,

@@ -32,6 +32,8 @@ import com.glassblast.app.model.CellObstacle
 import com.glassblast.app.model.GameMode
 import com.glassblast.app.model.GameSettings
 import com.glassblast.app.model.ThemeMode
+import com.glassblast.app.ui.ChipShape
+import com.glassblast.app.ui.ControlShape
 import com.glassblast.app.ui.DisplayFont
 import com.glassblast.app.ui.GameButton
 import com.glassblast.app.ui.GameButtonSize
@@ -471,8 +473,8 @@ private fun HelpRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .background(palette.panelAlt, RoundedCornerShape(16))
-            .border(2.dp, accent, RoundedCornerShape(16))
+            .background(palette.panelAlt, ControlShape)
+            .border(2.dp, accent, ControlShape)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -635,7 +637,7 @@ fun GameOverModal(
                 Row(
                     Modifier
                         .padding(bottom = 8.dp)
-                        .background(Color(0xFFFBBF24), RoundedCornerShape(12.dp))
+                        .background(Color(0xFFFBBF24), ChipShape)
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

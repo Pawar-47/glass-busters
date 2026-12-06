@@ -80,9 +80,16 @@ import com.glassblast.app.model.GamePhase
 import com.glassblast.app.model.GlassColor
 import com.glassblast.app.model.ThemeMode
 import com.glassblast.app.model.TrayPiece
+import com.glassblast.app.ui.BoardShape
+import com.glassblast.app.ui.CellShape
+import com.glassblast.app.ui.ChipShape
+import com.glassblast.app.ui.ControlShape
 import com.glassblast.app.ui.GLASS_MATERIALS
 import com.glassblast.app.ui.GameIconButton
 import com.glassblast.app.ui.GameButtonVariant
+import com.glassblast.app.ui.GridWellShape
+import com.glassblast.app.ui.PanelShape
+import com.glassblast.app.ui.Radii
 import com.glassblast.app.ui.GlassBlock
 import com.glassblast.app.ui.GlassBottleToken
 import com.glassblast.app.ui.IconGlyph
@@ -336,8 +343,8 @@ private fun GameBoardView(
     onCellClick: (Int, Int) -> Unit,
 ) {
     val palette = LocalPalette.current
-    val boardShape = RoundedCornerShape(24)
-    val gridShape = RoundedCornerShape(18)
+    val boardShape = BoardShape
+    val gridShape = GridWellShape
     val clearingCells = controller.clearingCells
 
     val shakeX = remember { Animatable(0f) }
@@ -421,7 +428,7 @@ private fun GameBoardView(
                 }
                 .drawBehind {
                     val lip = 10.dp.toPx()
-                    val corner = CornerRadius(24.dp.toPx())
+                    val corner = CornerRadius(Radii.board.toPx())
                     drawRoundRect(
                         color = when {
                             hammerMode -> Color(0x59581C87)
@@ -550,9 +557,9 @@ private fun GameBoardView(
                         Modifier
                             .align(Alignment.TopCenter)
                             .padding(top = 2.dp)
-                            .clip(RoundedCornerShape(12))
-                            .background(Color(0xFFFBBF24), RoundedCornerShape(12))
-                            .border(1.dp, Color(0xFFFDE68A), RoundedCornerShape(12))
+                            .clip(ChipShape)
+                            .background(Color(0xFFFBBF24), ChipShape)
+                            .border(1.dp, Color(0xFFFDE68A), ChipShape)
                             .padding(horizontal = 12.dp, vertical = 2.dp),
                     ) {
                         Text(
@@ -629,8 +636,8 @@ private fun RowScope.BoardCell(
         Modifier
             .weight(1f)
             .fillMaxHeight()
-            .clip(RoundedCornerShape(20))
-            .background(palette.boardWell, RoundedCornerShape(20))
+            .clip(CellShape)
+            .background(palette.boardWell, CellShape)
             .border(
                 1.dp,
                 when {
@@ -638,14 +645,14 @@ private fun RowScope.BoardCell(
                     isCursor -> Color(0xFFFDE047)
                     else -> palette.boardWellEdge
                 },
-                RoundedCornerShape(20),
+                CellShape,
             )
             .drawBehind {
                 if (hammerValidTarget) {
                     drawRoundRect(
                         color = Color(0x40FBBF24),
                         style = Stroke(width = 2.dp.toPx()),
-                        cornerRadius = CornerRadius(20.dp.toPx()),
+                        cornerRadius = CornerRadius(Radii.badge.toPx()),
                     )
                 }
             }
@@ -661,7 +668,7 @@ private fun RowScope.BoardCell(
                     Brush.verticalGradient(
                         listOf(Color(0x8C000000), Color(0x14000000)),
                     ),
-                    RoundedCornerShape(20),
+                    CellShape,
                 ),
         )
 
@@ -737,9 +744,9 @@ private fun RowScope.BoardCell(
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .clip(RoundedCornerShape(22))
-                            .background(Color(0x73F43F5E), RoundedCornerShape(22))
-                            .border(2.dp, Color(0xFFFB7185), RoundedCornerShape(22)),
+                            .clip(ControlShape)
+                            .background(Color(0x73F43F5E), ControlShape)
+                            .border(2.dp, Color(0xFFFB7185), ControlShape),
                     )
                 }
             }
@@ -850,7 +857,7 @@ private fun PieceTrayView(
     onDragEnd: () -> Unit,
 ) {
     val palette = LocalPalette.current
-    val trayShape = RoundedCornerShape(16)
+    val trayShape = PanelShape
     val maxPieceWidth = max(24f, floor((trayHeight - 16f) * 0.78f))
     val miniCellSize = max(10f, min(19f, floor(maxPieceWidth / 5.1f)))
 
@@ -866,7 +873,7 @@ private fun PieceTrayView(
                         color = palette.trayLip,
                         topLeft = Offset(0f, 5.dp.toPx()),
                         size = Size(size.width, size.height),
-                        cornerRadius = CornerRadius(16.dp.toPx()),
+                        cornerRadius = CornerRadius(Radii.panel.toPx()),
                     )
                 }
                 .clip(trayShape)
@@ -940,7 +947,7 @@ private fun RowScope.TrayPieceSlot(
     }
 
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val slotShape = RoundedCornerShape(12)
+    val slotShape = ControlShape
 
     Box(
         Modifier
@@ -989,7 +996,7 @@ private fun RowScope.TrayPieceSlot(
                         color = Color(0xFFF59E0B).copy(alpha = 0.35f),
                         topLeft = Offset(0f, 6.dp.toPx()),
                         size = Size(size.width, size.height),
-                        cornerRadius = CornerRadius(12.dp.toPx()),
+                        cornerRadius = CornerRadius(Radii.control.toPx()),
                     )
                 }
             }
@@ -1216,18 +1223,18 @@ fun TopHud(
                         color = palette.plaqueLip,
                         topLeft = Offset(0f, 4.dp.toPx()),
                         size = Size(size.width, size.height),
-                        cornerRadius = CornerRadius(16.dp.toPx()),
+                        cornerRadius = CornerRadius(Radii.panel.toPx()),
                     )
                 }
-                .clip(RoundedCornerShape(16))
+                .clip(PanelShape)
                 .background(
                     Brush.verticalGradient(listOf(palette.plaqueTop, palette.plaqueBottom)),
-                    RoundedCornerShape(16),
+                    PanelShape,
                 )
                 .border(
                     2.dp,
                     if (isFever) Color(0xFFFDE047) else palette.plaqueBorder,
-                    RoundedCornerShape(16),
+                    PanelShape,
                 )
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
@@ -1245,8 +1252,8 @@ fun TopHud(
                         Box(
                             Modifier
                                 .size(36.dp)
-                                .background(Color(0x73202F4B), RoundedCornerShape(12))
-                                .border(2.dp, modeBadgeColor, RoundedCornerShape(12)),
+                                .background(Color(0x73202F4B), ControlShape)
+                                .border(2.dp, modeBadgeColor, ControlShape),
                             contentAlignment = Alignment.Center,
                         ) {
                             IconGlyph(

@@ -44,6 +44,7 @@ import com.glassblast.app.model.CellObstacle
 import com.glassblast.app.model.GameMode
 import com.glassblast.app.model.GameStats
 import com.glassblast.app.model.ThemeMode
+import com.glassblast.app.ui.ControlShape
 import com.glassblast.app.ui.DisplayFont
 import com.glassblast.app.ui.GameButton
 import com.glassblast.app.ui.GameButtonSize
@@ -59,6 +60,8 @@ import com.glassblast.app.ui.Icons
 import com.glassblast.app.ui.LocalPalette
 import com.glassblast.app.ui.LogoSize
 import com.glassblast.app.ui.ObstacleTile
+import com.glassblast.app.ui.PanelShape
+import com.glassblast.app.ui.Radii
 import com.glassblast.app.ui.RainbowBombTile
 import com.glassblast.app.ui.SansFont
 import com.glassblast.app.ui.StatAccent
@@ -238,12 +241,12 @@ fun TitleScreen(
                                 color = Color(modeInfo.glowRgba),
                                 topLeft = Offset(0f, 6.dp.toPx()),
                                 size = Size(size.width, size.height),
-                                cornerRadius = CornerRadius(16.dp.toPx()),
+                                cornerRadius = CornerRadius(Radii.panel.toPx()),
                             )
                         }
-                        .clip(RoundedCornerShape(16))
-                        .background(palette.panelAlt, RoundedCornerShape(16))
-                        .border(2.dp, Color(modeInfo.borderHex), RoundedCornerShape(16))
+                        .clip(PanelShape)
+                        .background(palette.panelAlt, PanelShape)
+                        .border(2.dp, Color(modeInfo.borderHex), PanelShape)
                         .clickable(
                             interactionSource = androidx.compose.runtime.remember {
                                 MutableInteractionSource()
@@ -296,12 +299,12 @@ fun TitleScreen(
 
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(12))
+                                .clip(ControlShape)
                                 .background(
                                     Brush.linearGradient(
                                         listOf(Color(modeInfo.gradientStart), Color(modeInfo.gradientEnd)),
                                     ),
-                                    RoundedCornerShape(12),
+                                    ControlShape,
                                 )
                                 .padding(horizontal = 10.dp, vertical = 6.dp),
                         ) {
