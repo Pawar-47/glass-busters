@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.glassblast.app.audio.voiceCelebrations
-import com.glassblast.app.engine.GAME_MODE_MAP
+import com.glassblast.app.model.GAME_MODE_MAP
 import com.glassblast.app.model.CellObstacle
 import com.glassblast.app.model.GameMode
 import com.glassblast.app.model.GameSettings

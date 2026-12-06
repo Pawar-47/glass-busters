@@ -70,7 +70,7 @@ import com.glassblast.app.GameController
 import com.glassblast.app.engine.GRID_SIZE
 import com.glassblast.app.engine.canPlacePiece
 import com.glassblast.app.engine.countVaultRemainingTargets
-import com.glassblast.app.engine.previewAlchemyMatches
+import com.glassblast.app.engine.previewCascadeMatches
 import com.glassblast.app.engine.previewPlacementClears
 import com.glassblast.app.model.BannerTone
 import com.glassblast.app.model.CellObstacle
@@ -196,12 +196,12 @@ fun GameStage(
             if (ghost != null && ghost.valid) {
                 if (mode == GameMode.ALCHEMY) {
                     alchemyPreview.addAll(
-                        previewAlchemyMatches(controller.grid, ghost.piece, ghost.row, ghost.col),
+                        previewCascadeMatches(controller.grid, ghost.piece, ghost.row, ghost.col),
                     )
                 } else {
                     val preview = previewPlacementClears(
                         controller.grid,
-                        ghost.piece.shape,
+                        ghost.piece,
                         ghost.row,
                         ghost.col,
                     )
@@ -1329,6 +1329,7 @@ fun TopHud(
                     GameMode.BLITZ -> BlitzObjective(
                         timeLeft = timeLeft,
                         feverTimeLeft = feverTimeLeft,
+                        feverCharge = feverCharge,
                     )
 
                     GameMode.ALCHEMY -> AlchemyObjective(
@@ -1585,7 +1586,11 @@ private fun QuestObjective(
 }
 
 @Composable
-private fun BlitzObjective(timeLeft: Double, feverTimeLeft: Double) {
+private fun BlitzObjective(
+    timeLeft: Double,
+    feverTimeLeft: Double,
+    feverCharge: Int,
+) {
     val isLowTime = timeLeft <= 10
     val isFever = feverTimeLeft > 0
 
